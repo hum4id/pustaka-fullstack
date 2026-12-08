@@ -1,4 +1,4 @@
-# Pustaka — Katalog Buku (Fullstack)
+# Pustaka - Katalog Buku (Fullstack)
 
 Aplikasi katalog buku perpustakaan kampus. Frontend **React + Vite**, backend **NestJS** (struktur MVC) dengan database **PostgreSQL** melalui **Prisma ORM**. Entitas utama: **Buku** (`id`, `judul`, `penulis`, `penerbit`, `tahun`, `kategori`, `stok`).
 
