@@ -1,0 +1,18 @@
+# PostgreSQL lokal untuk aplikasi katalog buku (Tugas Prisma).
+# Jalankan: docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: katalog-buku-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: katalog_buku
+    ports:
+      - '5432:5432'
+    volumes:
+      - katalog_buku_data:/var/lib/postgresql/data
+
+volumes:
+  katalog_buku_data:

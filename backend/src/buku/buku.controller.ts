@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -24,10 +25,17 @@ export class BukuController {
     return this.bukuService.create(createBukuDto);
   }
 
-  // GET /api/buku — mengambil semua buku
+  // GET /api/buku?kategori=&q= — semua buku (dengan filter opsional)
   @Get()
-  findAll() {
-    return this.bukuService.findAll();
+  findAll(@Query('kategori') kategori?: string, @Query('q') q?: string) {
+    return this.bukuService.findAll(kategori, q);
+  }
+
+  // GET /api/buku/statistik — statistik ringkas (count & agregasi)
+  // Harus dideklarasikan SEBELUM ':id' agar tidak tertangkap sebagai id.
+  @Get('statistik')
+  statistik() {
+    return this.bukuService.statistik();
   }
 
   // GET /api/buku/:id — mengambil satu buku

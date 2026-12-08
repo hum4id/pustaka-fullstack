@@ -7,6 +7,12 @@
 ### 1. GET semua buku — mengembalikan seluruh katalog (200 OK)
 GET {{host}}/buku
 
+### 1b. GET dengan filter kategori + kata kunci (where)
+GET {{host}}/buku?kategori=Teknologi&q=clean
+
+### 1c. GET statistik — count & agregasi per kategori (200 OK)
+GET {{host}}/buku/statistik
+
 ### 2. GET satu buku berdasarkan id (200 OK)
 GET {{host}}/buku/bk-001
 

@@ -1,0 +1,28 @@
+// Prisma schema untuk aplikasi katalog buku.
+// Menggantikan penyimpanan array (Pekan 9) dengan PostgreSQL permanen.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Model utama: Buku. Field & tipe mengikuti entitas aplikasi.
+model Buku {
+  id         String   @id // format "bk-001" (dibuat oleh BukuService)
+  judul      String
+  penulis    String
+  penerbit   String   @default("")
+  tahun      Int
+  kategori   String
+  stok       Int      @default(0)
+  dibuatPada DateTime @default(now()) @map("dibuat_pada")
+  diubahPada DateTime @updatedAt @map("diubah_pada")
+
+  // Kombinasi judul + penulis harus unik (dasar pengecekan duplikat / ConflictException).
+  @@unique([judul, penulis])
+  @@map("buku")
+}
