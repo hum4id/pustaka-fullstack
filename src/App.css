@@ -116,6 +116,27 @@
 .tombol--sekunder { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); }
 .tombol--sekunder:hover { background: var(--accent-soft); }
 
+/* ===== Autentikasi ===== */
+.header__akun { display: inline-flex; align-items: center; gap: 12px; }
+.tombol-kecil { height: 32px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 8px;
+  background: transparent; color: var(--ink); font-size: 13px; font-weight: 500; transition: background .15s ease; cursor: pointer; }
+.tombol-kecil:hover { background: var(--accent-soft); }
+.form__alih { font-size: 13.5px; color: var(--muted); text-align: center; margin-top: 4px; }
+.tautan { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; font-size: inherit; }
+.tautan:hover { text-decoration: underline; }
+.tombol:disabled { opacity: .6; cursor: progress; }
+
+/* ===== Panel AI (isi otomatis) ===== */
+.ai-panel { border: 1px solid var(--line-strong); border-radius: 12px; padding: 14px; background: var(--bg);
+  display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
+.ai-panel .field > span { color: var(--accent); font-weight: 600; }
+.ai-panel__teks { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px;
+  background: #fff; font: inherit; resize: vertical; min-height: 64px; }
+.ai-panel__teks:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(28,26,23,.08); }
+.ai-panel .tombol { height: 40px; margin-top: 0; }
+.ai-panel__draf { font-size: 13px; color: var(--ink-soft); background: var(--ok-soft); border-radius: 8px; padding: 8px 12px; }
+.ai-panel__catatan { color: var(--accent); }
+
 /* ===== Keadaan kosong (conditional rendering) ===== */
 .kosong { border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 72px 24px; text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: 6px; }

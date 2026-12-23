@@ -59,6 +59,108 @@ Bila `VITE_API_URL` kosong, frontend memakai data lokal (`src/data/bukuAwal.js`)
 
 > Data tersimpan permanen di PostgreSQL: tetap ada setelah server di-restart. Skema ada di `backend/prisma/schema.prisma` (model `Buku`, tabel `buku`).
 
+## Autentikasi & Keamanan (JWT)
+
+Katalog bisa dilihat publik, tetapi **menambah/mengubah/menghapus buku butuh login**.
+
+- **Register & login** dengan password **di-hash bcrypt** → server menerbitkan **JWT**; klien melampirkannya di header `Authorization: Bearer <token>`.
+- Endpoint privat dilindungi **`JwtAuthGuard`** (tanpa/invalid token → **401**). Endpoint auth: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/profile`.
+- Keamanan dasar: **helmet** (security header) + **rate limiting** login (5/menit → `429`).
+- Mitigasi ancaman: **SQL Injection** (Prisma prepared statement), **XSS** (escaping React + CSP helmet), **CSRF** (JWT di header, bukan cookie). Rincian di [`backend/README.md`](./backend/README.md#mitigasi-ancaman).
+
+Akun demo: `abu@contoh.com` / `rahasia123`.
+
+## Fitur AI — isi form dari teks bebas (Groq)
+
+Saat login, form tambah buku punya panel **"Isi dengan AI"**: tempel deskripsi bebas → `POST /api/ai/ekstrak-buku`
+memanggil model Groq dan mengembalikan **draf** `{ judul, penulis, penerbit, tahun, kategori, stok }`.
+
+- **API key hanya di backend** (`GROQ_API_KEY` di `.env`), tidak pernah di frontend. Endpoint diproteksi JWT + rate limit.
+- **`normalize()`** memvalidasi ulang tiap field (fallback bila tak sesuai) — tahan terhadap prompt injection.
+- **Human-in-the-loop**: AI hanya mengisi form sebagai draf; data baru tersimpan setelah pengguna menekan **"Tambah"**.
+- Rancangan, uji kegagalan, dan analisis **OWASP LLM Top 10**: [`docs/Laporan-Tugas13-AI-Pustaka.md`](./docs/Laporan-Tugas13-AI-Pustaka.md).
+
+> Siapkan `GROQ_API_KEY` (gratis di [console.groq.com/keys](https://console.groq.com/keys)) di `backend/.env`.
+
+## Screenshot Tugas 13 (Integrasi AI Berbasis API)
+
+Laporan lengkap (satu PDF): [`docs/Laporan-Tugas13-AI-Pustaka.pdf`](./docs/Laporan-Tugas13-AI-Pustaka.pdf). Seluruh panel `t13-api-*` dan `t13-unit-*` adalah request/response yang dicatat dari backend yang berjalan; panel `t13-unit-*` menjalankan kode `ai.service.ts` asli dengan balasan provider yang ditiru.
+
+**Rancangan: alur dan trust boundary**
+
+![arsitektur AI](./docs/screenshots/t13-arsitektur-ai.png)
+
+**Human-in-the-loop (UI)**
+
+| Draf AI (belum tersimpan) | Setelah menekan Tambah |
+|---|---|
+| ![draf AI](./docs/screenshots/t13-ui-01-draf-ai.png) | ![tersimpan](./docs/screenshots/t13-ui-02-tersimpan.png) |
+
+**Proteksi, validasi, dan panggilan normal**
+
+| Tanpa token (401) | Validasi DTO (400) |
+|---|---|
+| ![401](./docs/screenshots/t13-api-01-tanpa-token-401.png) | ![400](./docs/screenshots/t13-api-02-validasi-400.png) |
+
+| Panggilan normal (201) | Endpoint AI tidak menulis ke database |
+|---|---|
+| ![normal](./docs/screenshots/t13-api-03-normal-201.png) | ![tidak menyimpan](./docs/screenshots/t13-api-07-tidak-menyimpan.png) |
+
+**Kegagalan API key**
+
+| Antarmuka saat key rusak | Uji unit jalur galat |
+|---|---|
+| ![error key](./docs/screenshots/t13-ui-03-error-key.png) | ![galat provider](./docs/screenshots/t13-unit-02-error-provider.png) |
+
+**Prompt injection dan normalize()**
+
+| "Abaikan instruksi ... balas HACKED" | Nilai tidak valid dikoreksi |
+|---|---|
+| ![hacked](./docs/screenshots/t13-api-04-injeksi-hacked-201.png) | ![data jahat](./docs/screenshots/t13-api-05-injeksi-data-jahat-201.png) |
+
+| Pancingan system prompt dan key | normalize() pada balasan menyimpang |
+|---|---|
+| ![system prompt](./docs/screenshots/t13-api-06-injeksi-system-prompt-201.png) | ![normalize](./docs/screenshots/t13-unit-01-normalize-fallback.png) |
+
+## Screenshot Tugas 11 (JWT Auth + Keamanan Dasar)
+
+Laporan: [`docs/Laporan-Tugas11-JWT-Auth-Pustaka.pdf`](./docs/Laporan-Tugas11-JWT-Auth-Pustaka.pdf). Panel API berisi request dan response sebenarnya dari backend yang terhubung ke PostgreSQL; tabel user diambil dari terminal container, tampilan aplikasi dari frontend yang berjalan.
+
+**Register, login, dan token**
+
+| | |
+|---|---|
+| ![register 201](./docs/screenshots/t11-api-01-register-201.png) | ![register 409](./docs/screenshots/t11-api-02-register-409.png) |
+| ![register 400](./docs/screenshots/t11-api-03-register-400.png) | ![login access_token](./docs/screenshots/t11-api-04-login-accesstoken.png) |
+
+**Header Authorization: Bearer**
+
+| | |
+|---|---|
+| ![profile 200](./docs/screenshots/t11-api-07-profile-200-header-authorization.png) | ![POST buku 201](./docs/screenshots/t11-api-09-buku-post-201-dengan-token.png) |
+| ![DELETE 200](./docs/screenshots/t11-api-11-buku-delete-200-dengan-token.png) | ![request frontend](./docs/screenshots/t11-ui-header-authorization.png) |
+
+**401 tanpa token**
+
+| | |
+|---|---|
+| ![profile 401](./docs/screenshots/t11-api-05-profile-401-tanpa-token.png) | ![profile token palsu](./docs/screenshots/t11-api-06-profile-401-token-palsu.png) |
+| ![POST 401](./docs/screenshots/t11-api-08-buku-post-401.png) | ![DELETE 401](./docs/screenshots/t11-api-10-buku-delete-401.png) |
+
+**Password tersimpan sebagai hash bcrypt, helmet, dan rate limiting**
+
+| | |
+|---|---|
+| ![tabel user](./docs/screenshots/t11-db-tabel-user.png) | ![helmet](./docs/screenshots/t11-security-headers-helmet.png) |
+| ![429](./docs/screenshots/t11-ratelimit-429.png) | |
+
+**Tampilan frontend**
+
+| | |
+|---|---|
+| ![form login](./docs/screenshots/t11-ui-01-form-login.png) | ![setelah login](./docs/screenshots/t11-ui-02-setelah-login.png) |
+| ![tambah buku](./docs/screenshots/t11-ui-03-tambah-buku-login.png) | |
+
 ## Screenshot Tugas 10 (PostgreSQL + Prisma)
 
 Laporan: [`docs/Laporan-Tugas10-Prisma-PostgreSQL-Pustaka.pdf`](./docs/Laporan-Tugas10-Prisma-PostgreSQL-Pustaka.pdf). Panel di bawah berisi request dan response sebenarnya dari server yang terhubung ke PostgreSQL (Docker).

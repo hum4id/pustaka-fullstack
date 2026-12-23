@@ -1,11 +1,16 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Semua endpoint diawali /api → cocok dengan VITE_API_URL=http://localhost:3000/api
+  // Keamanan dasar: helmet memasang HTTP security headers (mis. X-Content-Type-Options,
+  // X-Frame-Options, Content-Security-Policy) untuk mengurangi risiko XSS/clickjacking.
+  app.use(helmet());
+
+  // Semua endpoint diawali /api → cocok dengan VITE_API_URL=http://localhost:3001/api
   app.setGlobalPrefix('api');
 
   // Izinkan frontend Vite (port 5173) mengakses backend.

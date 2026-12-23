@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ekstrakBukuDariTeks } from '../services/aiService'
 
 const formKosong = { judul: '', penulis: '', penerbit: '', tahun: '', kategori: '', stok: '1' }
 
@@ -6,6 +7,13 @@ function FormBuku({ daftarKategori, onTambah, bukuDiedit, onUbah, onBatalEdit })
   const [form, setForm] = useState(formKosong)
   const [galat, setGalat] = useState('')
   const modeEdit = Boolean(bukuDiedit)
+
+  // State khusus fitur AI (hanya mode tambah).
+  const [teksAi, setTeksAi] = useState('')
+  const [prosesAi, setProsesAi] = useState(false)
+  const [galatAi, setGalatAi] = useState('')
+  const [catatanAi, setCatatanAi] = useState([])
+  const [adaDraf, setAdaDraf] = useState(false)
 
   // Saat memilih buku untuk diedit, isi formulir dengan datanya.
   useEffect(() => {
@@ -32,6 +40,37 @@ function FormBuku({ daftarKategori, onTambah, bukuDiedit, onUbah, onBatalEdit })
     setForm(formKosong)
     setGalat('')
     onBatalEdit?.()
+  }
+
+  // Minta AI mengubah teks bebas menjadi DRAF yang mengisi form.
+  // Human-in-the-loop: hanya mengisi field, TIDAK menyimpan. Pengguna tetap menekan "Tambah".
+  const isiDenganAi = async () => {
+    setGalatAi('')
+    setCatatanAi([])
+    if (teksAi.trim().length < 3) {
+      setGalatAi('Tuliskan dulu deskripsi buku (minimal 3 karakter).')
+      return
+    }
+    setProsesAi(true)
+    try {
+      const { draf, catatan } = await ekstrakBukuDariTeks(teksAi.trim())
+      setForm({
+        judul: draf.judul ?? '',
+        penulis: draf.penulis ?? '',
+        penerbit: draf.penerbit ?? '',
+        tahun: draf.tahun != null ? String(draf.tahun) : '',
+        kategori: draf.kategori ?? '',
+        stok: draf.stok != null ? String(draf.stok) : '0',
+      })
+      setCatatanAi(catatan ?? [])
+      setAdaDraf(true)
+      setGalat('')
+    } catch (err) {
+      // Mis. 503 (AI bermasalah) / 401 — tampilkan pesan jelas, bukan crash.
+      setGalatAi(err.message)
+    } finally {
+      setProsesAi(false)
+    }
   }
 
   const handleSubmit = (event) => {
@@ -63,6 +102,9 @@ function FormBuku({ daftarKategori, onTambah, bukuDiedit, onUbah, onBatalEdit })
     }
     setForm(formKosong)
     setGalat('')
+    setTeksAi('')
+    setAdaDraf(false)
+    setCatatanAi([])
   }
 
   return (
@@ -73,6 +115,34 @@ function FormBuku({ daftarKategori, onTambah, bukuDiedit, onUbah, onBatalEdit })
           ? `Perbarui data untuk "${bukuDiedit.judul}".`
           : 'Lengkapi data buku baru untuk dimasukkan ke katalog.'}
       </p>
+
+      {/* Panel AI — hanya saat menambah (bukan mengedit) */}
+      {!modeEdit && (
+        <div className="ai-panel">
+          <label className="field">
+            <span>✨ Isi otomatis dengan AI</span>
+            <textarea
+              className="ai-panel__teks"
+              rows={3}
+              value={teksAi}
+              onChange={(e) => setTeksAi(e.target.value)}
+              placeholder="Tempel deskripsi bebas, cth. “Laskar Pelangi karya Andrea Hirata, 2005, Bentang Pustaka, 4 eksemplar, fiksi.”"
+            />
+          </label>
+          <button type="button" className="tombol tombol--sekunder" onClick={isiDenganAi} disabled={prosesAi}>
+            {prosesAi ? 'Memproses…' : 'Isi dengan AI'}
+          </button>
+          {galatAi && <p className="form__galat" role="alert">{galatAi}</p>}
+          {adaDraf && (
+            <p className="ai-panel__draf" role="status">
+              Draf dari AI sudah mengisi form di bawah. <strong>Periksa</strong>, lalu tekan “Tambah” untuk menyimpan.
+              {catatanAi.length > 0 && (
+                <span className="ai-panel__catatan"> ({catatanAi.join(' ')})</span>
+              )}
+            </p>
+          )}
+        </div>
+      )}
 
       <label className="field">
         <span>Judul</span>

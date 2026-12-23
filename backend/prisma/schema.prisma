@@ -10,6 +10,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Model User untuk autentikasi. Password disimpan sebagai HASH bcrypt (bukan plaintext).
+model User {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  nama       String
+  password   String // hash bcrypt
+  dibuatPada DateTime @default(now()) @map("dibuat_pada")
+
+  @@map("user")
+}
+
 // Model utama: Buku. Field & tipe mengikuti entitas aplikasi.
 model Buku {
   id         String   @id // format "bk-001" (dibuat oleh BukuService)

@@ -1,7 +1,7 @@
 import KartuBuku from './KartuBuku'
 import KeadaanKosong from './KeadaanKosong'
 
-function DaftarBuku({ daftarBuku, totalData, onHapus, onEdit }) {
+function DaftarBuku({ daftarBuku, totalData, bisaUbah, onHapus, onEdit }) {
   return (
     <section className="daftar">
       <div className="daftar__kepala">
@@ -33,6 +33,7 @@ function DaftarBuku({ daftarBuku, totalData, onHapus, onEdit }) {
               tahun={buku.tahun}
               kategori={buku.kategori}
               stok={buku.stok}
+              bisaUbah={bisaUbah}
               onHapus={onHapus}
               onEdit={onEdit}
             />

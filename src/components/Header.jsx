@@ -1,4 +1,4 @@
-function Header({ namaAplikasi, institusi }) {
+function Header({ namaAplikasi, institusi, user, onKeluar }) {
   return (
     <header className="header">
       <div className="container header__bar">
@@ -9,7 +9,14 @@ function Header({ namaAplikasi, institusi }) {
           </svg>
           <span>{namaAplikasi}</span>
         </a>
-        <span className="header__inst">{institusi}</span>
+        {user ? (
+          <span className="header__akun">
+            <span className="header__inst">Halo, {user.nama}</span>
+            <button type="button" className="tombol-kecil" onClick={onKeluar}>Keluar</button>
+          </span>
+        ) : (
+          <span className="header__inst">{institusi}</span>
+        )}
       </div>
 
       <div className="container hero">

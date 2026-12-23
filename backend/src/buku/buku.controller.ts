@@ -7,19 +7,22 @@ import {
   Param,
   Delete,
   Query,
+  UseGuards,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
 import { BukuService } from './buku.service';
 import { CreateBukuDto } from './dto/create-buku.dto';
 import { UpdateBukuDto } from './dto/update-buku.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('buku')
 export class BukuController {
   // Dependency Injection: BukuService disuntikkan oleh Nest, bukan di-`new` sendiri.
   constructor(private readonly bukuService: BukuService) {}
 
-  // POST /api/buku — menambah buku baru
+  // POST /api/buku — menambah buku baru (PRIVAT: butuh token)
+  @UseGuards(JwtAuthGuard)
   @Post()
   create(@Body() createBukuDto: CreateBukuDto) {
     return this.bukuService.create(createBukuDto);
@@ -44,13 +47,15 @@ export class BukuController {
     return this.bukuService.findOne(id);
   }
 
-  // PATCH /api/buku/:id — mengubah buku
+  // PATCH /api/buku/:id — mengubah buku (PRIVAT: butuh token)
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateBukuDto: UpdateBukuDto) {
     return this.bukuService.update(id, updateBukuDto);
   }
 
-  // DELETE /api/buku/:id — menghapus buku
+  // DELETE /api/buku/:id — menghapus buku (PRIVAT: butuh token)
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   remove(@Param('id') id: string) {
